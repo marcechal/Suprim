@@ -2,822 +2,1595 @@
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Suprim Shrestha | Football Portfolio</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suprim Shrestha | Pitch & Orbit Portfolio</title>
 
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
-    <!-- Fonts with System Fallbacks -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
 
-    <script>
-        // Configure custom display and body font families in Tailwind
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
-                        display: ['Outfit', 'Inter', 'system-ui', 'sans-serif'],
-                    }
-                }
+  <!-- Three.js (r128) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            pitch: {
+              950: '#040907',
+              900: '#07120e',
+              800: '#0c2019',
+              500: '#10b981',
+              400: '#34d399',
+            },
+            orbit: {
+              400: '#38bdf8',
+              500: '#0ea5e9',
             }
-        };
-    </script>
-
-    <style>
-        /* =========================================================
-           BASE & FULL-SCREEN BACKGROUND VIDEO / GRADIENT FALLBACK
-        ========================================================= */
-        * {
-            box-sizing: border-box;
+          }
         }
+      }
+    };
+  </script>
 
-        html, body {
-            margin: 0;
-            padding: 0;
-            background-color: #02060a;
-            color: #f8fafc;
-            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-            overflow-x: hidden;
-            min-height: 100vh;
-        }
+  <style>
+    :root {
+      --glass-bg: rgba(12, 24, 20, 0.48);
+      --glass-bg-strong: rgba(15, 30, 25, 0.68);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-highlight: rgba(255, 255, 255, 0.28);
+      --accent-emerald: #10b981;
+      --accent-sky: #38bdf8;
+    }
 
-        /* Animated dark gradient fallback when video.mp4 is missing or loading */
-        .video-bg-wrapper {
-            position: fixed;
-            inset: 0;
-            z-index: -2;
-            overflow: hidden;
-            background:
-                radial-gradient(circle at 18% 22%, rgba(16, 185, 129, 0.3) 0%, transparent 46%),
-                radial-gradient(circle at 82% 78%, rgba(14, 165, 233, 0.25) 0%, transparent 48%),
-                radial-gradient(circle at 50% 45%, rgba(15, 23, 42, 0.92) 0%, #02060a 100%),
-                linear-gradient(135deg, #031a14 0%, #041424 50%, #02060a 100%);
-            background-size: 165% 165%;
-            animation: gradientDrift 15s ease-in-out infinite;
-            pointer-events: none;
-        }
+    * {
+      box-sizing: border-box;
+    }
 
-        @keyframes gradientDrift {
-            0%, 100% {
-                background-position: 0% 50%;
-            }
-            50% {
-                background-position: 100% 50%;
-            }
-        }
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #050b09;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
 
-        .bg-video {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            pointer-events: none;
-            opacity: 0.78;
-        }
+    /* Full-screen background container */
+    #bg-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(16, 185, 129, 0.16), transparent 42%),
+        radial-gradient(circle at 82% 24%, rgba(56, 189, 248, 0.14), transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.1), transparent 50%),
+        linear-gradient(160deg, #040907 0%, #07130f 55%, #050a0e 100%);
+    }
 
-        /* Readability overlay over the background video */
-        .video-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: -1;
-            background:
-                radial-gradient(circle at 22% 20%, rgba(52, 211, 153, 0.14) 0%, transparent 45%),
-                radial-gradient(circle at 78% 76%, rgba(56, 189, 248, 0.12) 0%, transparent 45%),
-                linear-gradient(180deg, rgba(2, 6, 12, 0.45) 0%, rgba(2, 6, 12, 0.72) 100%);
-            pointer-events: none;
-        }
+    #bg-stage canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
 
-        /* =========================================================
-           LIQUID GLASS (GLASSMORPHISM) COMPONENTS
-        ========================================================= */
-        .glass-panel {
-            background: linear-gradient(
-                135deg,
-                rgba(255, 255, 255, 0.14) 0%,
-                rgba(255, 255, 255, 0.05) 50%,
-                rgba(255, 255, 255, 0.1) 100%
-            );
-            backdrop-filter: blur(22px) saturate(165%);
-            -webkit-backdrop-filter: blur(22px) saturate(165%);
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            box-shadow:
-                0 20px 50px rgba(0, 0, 0, 0.4),
-                inset 0 1px 0 rgba(255, 255, 255, 0.36),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.08);
-            position: relative;
-            overflow: hidden;
-            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-                        border-color 0.3s ease,
-                        box-shadow 0.35s ease;
-        }
+    /* Liquid Glass Surfaces */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(155%);
+      -webkit-backdrop-filter: blur(18px) saturate(155%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        inset 0 1px 0 0 var(--glass-highlight),
+        0 20px 50px -15px rgba(0, 0, 0, 0.65);
+      border-radius: 1.5rem;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+    }
 
-        /* Specular glass sheen sweep on hover */
-        .glass-panel::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -135%;
-            width: 55%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
-            transform: skewX(-20deg);
-            transition: left 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-            pointer-events: none;
-        }
+    .glass-panel:hover {
+      border-color: rgba(255, 255, 255, 0.24);
+    }
 
-        .glass-panel:hover::before {
-            left: 165%;
-        }
+    .glass-pill {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(16px) saturate(160%);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.22), 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+    }
 
-        .glass-subcard {
-            background: rgba(255, 255, 255, 0.08);
-            backdrop-filter: blur(14px) saturate(150%);
-            -webkit-backdrop-filter: blur(14px) saturate(150%);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
-        }
+    .glass-input {
+      background: rgba(6, 14, 11, 0.58);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
 
-        .glass-btn {
-            background: rgba(255, 255, 255, 0.12);
-            backdrop-filter: blur(16px) saturate(160%);
-            -webkit-backdrop-filter: blur(16px) saturate(160%);
-            border: 1px solid rgba(255, 255, 255, 0.24);
-            box-shadow:
-                0 8px 24px rgba(0, 0, 0, 0.25),
-                inset 0 1px 0 rgba(255, 255, 255, 0.35);
-            transition: all 0.25s ease;
-            cursor: pointer;
-        }
+    .glass-input:focus {
+      outline: none;
+      border-color: rgba(52, 211, 153, 0.7);
+      background: rgba(8, 19, 15, 0.78);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
 
-        .glass-btn:hover {
-            background: rgba(255, 255, 255, 0.2);
-            border-color: rgba(255, 255, 255, 0.42);
-            transform: translateY(-2px);
-            box-shadow:
-                0 12px 28px rgba(0, 0, 0, 0.34),
-                0 0 20px rgba(52, 211, 153, 0.22),
-                inset 0 1px 0 rgba(255, 255, 255, 0.45);
-        }
+    /* Active Navigation Pill */
+    .nav-link.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(56, 189, 248, 0.2));
+      border-color: rgba(52, 211, 153, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
 
-        .tilt-card {
-            transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
-                        border-color 0.3s ease,
-                        box-shadow 0.3s ease;
-            transform-style: preserve-3d;
-            will-change: transform;
-        }
+    /* Preloader Overlay */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #0c221a 0%, #040907 100%);
+      transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.5s ease;
+    }
 
-        .tilt-card:hover {
-            border-color: rgba(255, 255, 255, 0.38);
-            box-shadow:
-                0 28px 70px rgba(0, 0, 0, 0.5),
-                0 0 38px rgba(52, 211, 153, 0.2),
-                inset 0 1px 0 rgba(255, 255, 255, 0.45);
-        }
+    #preloader.is-dismissed {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
 
-        /* =========================================================
-           FOOTBALL KICK PRELOADER ANIMATION (~1.8s)
-        ========================================================= */
-        #preloader {
-            position: fixed;
-            inset: 0;
-            z-index: 9999;
-            background: radial-gradient(circle at center, rgba(16, 185, 129, 0.16) 0%, #02060a 72%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            transition: opacity 0.45s ease, visibility 0.45s ease;
-        }
+    @keyframes preloaderKick {
+      0% {
+        transform: translate(-56px, 24px) rotate(-35deg) scale(0.92);
+      }
+      45% {
+        transform: translate(12px, -36px) rotate(165deg) scale(1.06);
+      }
+      75% {
+        transform: translate(48px, -14px) rotate(290deg) scale(0.98);
+      }
+      100% {
+        transform: translate(78px, -44px) rotate(420deg) scale(1.04);
+      }
+    }
 
-        #preloader.is-hidden {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
+    @keyframes shadowPulse {
+      0%, 100% {
+        transform: scaleX(1);
+        opacity: 0.45;
+      }
+      45% {
+        transform: scaleX(0.65);
+        opacity: 0.2;
+      }
+    }
 
-        .kick-stage {
-            position: relative;
-            width: min(320px, 86vw);
-            height: 136px;
-            border-bottom: 2px solid rgba(52, 211, 153, 0.45);
-            overflow: hidden;
-        }
+    .kick-ball-anim {
+      animation: preloaderKick 1.05s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
 
-        .goal-net {
-            position: absolute;
-            right: 8px;
-            bottom: 0;
-            width: 56px;
-            height: 90px;
-            border: 3px solid rgba(255, 255, 255, 0.88);
-            border-bottom: none;
-            border-radius: 6px 6px 0 0;
-            background-image:
-                linear-gradient(to right, rgba(255, 255, 255, 0.22) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255, 255, 255, 0.22) 1px, transparent 1px);
-            background-size: 10px 10px;
-            box-shadow: 0 0 22px rgba(52, 211, 153, 0.28);
-            animation: netImpact 1.8s ease-in-out forwards;
-        }
+    .kick-shadow-anim {
+      animation: shadowPulse 1.05s ease-in-out infinite;
+    }
 
-        @keyframes netImpact {
-            0%, 62%, 100% {
-                transform: scaleX(1);
-            }
-            72% {
-                transform: scaleX(1.08) translateX(3px);
-            }
-            84% {
-                transform: scaleX(0.98);
-            }
-        }
+    /* Custom Range Slider for Parallax Sensitivity */
+    input[type="range"].glass-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      outline: none;
+    }
 
-        .kicked-ball {
-            position: absolute;
-            left: 16px;
-            bottom: 8px;
-            width: 38px;
-            height: 38px;
-            filter: drop-shadow(0 6px 14px rgba(52, 211, 153, 0.45));
-            animation: ballKickTrajectory 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
+    input[type="range"].glass-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #34d399, #38bdf8);
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.5);
+    }
 
-        @keyframes ballKickTrajectory {
-            0% {
-                transform: translate(0, 0) rotate(0deg) scale(1);
-                opacity: 1;
-            }
-            18% {
-                transform: translate(-6px, 0) rotate(-25deg) scale(0.95);
-            }
-            58% {
-                transform: translate(155px, -54px) rotate(360deg) scale(1.05);
-            }
-            74% {
-                transform: translate(236px, -28px) rotate(560deg) scale(0.92);
-                opacity: 1;
-            }
-            88%, 100% {
-                transform: translate(242px, 0) rotate(660deg) scale(0.9);
-                opacity: 0.92;
-            }
-        }
+    input[type="range"].glass-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #34d399, #38bdf8);
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.5);
+    }
 
-        .ball-trail {
-            position: absolute;
-            left: 28px;
-            bottom: 24px;
-            height: 4px;
-            width: 0;
-            border-radius: 999px;
-            background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.85), rgba(255, 255, 255, 0.95));
-            transform-origin: left center;
-            transform: rotate(-14deg);
-            animation: kickTrailAnim 1.8s ease-out forwards;
-            pointer-events: none;
-        }
+    /* 3D Tilt Profile Card Container */
+    .tilt-scene {
+      perspective: 1100px;
+    }
 
-        @keyframes kickTrailAnim {
-            0%, 15% {
-                width: 0;
-                opacity: 0;
-            }
-            55% {
-                width: 170px;
-                opacity: 0.85;
-            }
-            85%, 100% {
-                width: 220px;
-                opacity: 0;
-            }
-        }
-    </style>
+    .tilt-card {
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform 0.14s ease-out;
+    }
+
+    .tilt-card.is-resetting {
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tilt-layer {
+      transform: translateZ(26px);
+    }
+
+    .tilt-glare {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      background: radial-gradient(
+        circle at var(--gx, 50%) var(--gy, 50%),
+        rgba(255, 255, 255, 0.26),
+        rgba(56, 189, 248, 0.08) 35%,
+        transparent 68%
+      );
+    }
+
+    .tilt-card:hover .tilt-glare {
+      opacity: 1;
+    }
+
+    /* Pitch HUD Kick Ball Trajectory */
+    .hud-ball {
+      transition: none;
+      filter: drop-shadow(0 8px 16px rgba(16, 185, 129, 0.45));
+    }
+
+    /* Subtle shimmer badge */
+    .orbit-badge {
+      background: linear-gradient(120deg, rgba(16, 185, 129, 0.18), rgba(56, 189, 248, 0.18));
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+  </style>
 </head>
-<body class="antialiased selection:bg-emerald-400/30 selection:text-emerald-100">
+<body class="antialiased selection:bg-emerald-400/30 selection:text-emerald-200">
 
-    <!-- =========================================================
-         FULL-SCREEN BACKGROUND VIDEO (video.mp4) & GRADIENT FALLBACK
-    ========================================================= -->
-    <div class="video-bg-wrapper" aria-hidden="true">
-        <video id="bgVideo" class="bg-video" autoplay muted loop playsinline preload="auto">
-            <source src="video.mp4" type="video/mp4">
-        </video>
+  <!-- =========================================================
+       PRELOADER: Short Football Kick Animation
+       ========================================================= -->
+  <div id="preloader" role="status" aria-live="polite" aria-label="Loading portfolio">
+    <div class="relative w-56 h-36 flex items-center justify-center">
+      <!-- Ground Pitch Line & Shadow -->
+      <div class="w-44 h-1 rounded-full bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent translate-y-12"></div>
+      <div class="w-12 h-2.5 rounded-full bg-black/70 blur-sm translate-y-11 kick-shadow-anim"></div>
+
+      <!-- Football SVG -->
+      <div class="kick-ball-anim">
+        <svg class="w-14 h-14 text-white drop-shadow-[0_0_18px_rgba(52,211,153,0.65)]" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="32" r="29" fill="url(#ballGrad)" stroke="rgba(255,255,255,0.75)" stroke-width="2" />
+          <polygon points="32,18 43,26 39,40 25,40 21,26" fill="#071510" stroke="#34d399" stroke-width="1.5" />
+          <path d="M32 3V18M43 26L57 21M39 40L50 53M25 40L14 53M21 26L7 21" stroke="#0f2920" stroke-width="2.2" stroke-linecap="round" />
+          <defs>
+            <radialGradient id="ballGrad" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="65%" stop-color="#d1fae5" />
+              <stop offset="100%" stop-color="#6ee7b7" />
+            </radialGradient>
+          </defs>
+        </svg>
+      </div>
     </div>
-    <div class="video-overlay" aria-hidden="true"></div>
 
-    <!-- =========================================================
-         FOOTBALL KICK PRELOADER (~1.8s)
-    ========================================================= -->
-    <div id="preloader" role="status" aria-label="Loading portfolio">
-        <div class="kick-stage">
-            <div class="ball-trail"></div>
-            <div class="goal-net"></div>
-            <!-- Inline SVG Football -->
-            <svg class="kicked-ball" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <circle cx="32" cy="32" r="29" fill="#f8fafc" stroke="#0f172a" stroke-width="3"/>
-                <polygon points="32,19 43,27 39,40 25,40 21,27" fill="#0f172a"/>
-                <path d="M32 19V5M43 27L56 22M39 40L48 52M25 40L16 52M21 27L8 22" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
-                <circle cx="32" cy="32" r="29" stroke="#34d399" stroke-width="1.5" stroke-opacity="0.65"/>
-            </svg>
+    <p class="mt-2 font-display text-sm tracking-[0.22em] uppercase text-emerald-300/90">
+      Initializing Pitch &amp; Orbit
+    </p>
+    <button
+      id="skip-preloader-btn"
+      type="button"
+      class="mt-4 px-3.5 py-1.5 rounded-full text-xs text-slate-300 hover:text-white glass-pill transition"
+    >
+      Skip Intro
+    </button>
+  </div>
+
+  <!-- =========================================================
+       3D / 2D BACKGROUND STAGE
+       ========================================================= -->
+  <div id="bg-stage" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       STICKY RESPONSIVE NAVBAR
+       ========================================================= -->
+  <header class="sticky top-0 z-40 px-4 sm:px-6 lg:px-8 pt-4">
+    <nav aria-label="Primary Navigation" class="max-w-6xl mx-auto glass-pill rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between">
+      <!-- Brand / Monogram -->
+      <a href="#top" class="flex items-center gap-3 group focus:outline-none">
+        <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400/25 to-sky-400/25 border border-white/20 flex items-center justify-center shadow-inner group-hover:scale-105 transition">
+          <svg class="w-6 h-6" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="20" cy="20" r="18" stroke="url(#navGrad)" stroke-width="1.5" stroke-dasharray="3 2" />
+            <text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="14" letter-spacing="0.5">SS</text>
+            <defs>
+              <linearGradient id="navGrad" x1="0" y1="0" x2="40" y2="40">
+                <stop offset="0%" stop-color="#34d399" />
+                <stop offset="100%" stop-color="#38bdf8" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <div class="leading-tight">
+          <span class="block font-display font-bold text-sm sm:text-base tracking-tight text-white">Suprim Shrestha</span>
+          <span class="block text-[11px] text-emerald-300/80 tracking-wide">Gorkha, Nepal</span>
         </div>
-        <p class="font-display text-lg font-bold tracking-[0.22em] uppercase text-white mt-5">
-            Suprim<span class="text-emerald-400">.</span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <div class="hidden md:flex items-center gap-1.5">
+        <a href="#hero" data-nav-link="hero" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white border border-transparent transition">
+          Home
+        </a>
+        <a href="#hud" data-nav-link="hud" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white border border-transparent transition">
+          Pitch HUD
+        </a>
+        <a href="#about" data-nav-link="about" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white border border-transparent transition">
+          About
+        </a>
+        <a href="#contact" data-nav-link="contact" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white border border-transparent transition">
+          Contact
+        </a>
+      </div>
+
+      <!-- Mobile Menu Toggle -->
+      <button
+        id="mobile-menu-btn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Toggle navigation menu"
+        class="md:hidden p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-100 transition"
+      >
+        <svg id="menu-icon-open" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <svg id="menu-icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </nav>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="md:hidden hidden max-w-6xl mx-auto mt-2 glass-pill rounded-2xl p-3 space-y-1">
+      <a href="#hero" data-nav-link="hero" class="nav-link block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:text-white border border-transparent">
+        Home
+      </a>
+      <a href="#hud" data-nav-link="hud" class="nav-link block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:text-white border border-transparent">
+        Pitch HUD
+      </a>
+      <a href="#about" data-nav-link="about" class="nav-link block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:text-white border border-transparent">
+        About
+      </a>
+      <a href="#contact" data-nav-link="contact" class="nav-link block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:text-white border border-transparent">
+        Contact
+      </a>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN CONTENT
+       ========================================================= -->
+  <main id="top" class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-16 space-y-16 sm:space-y-24">
+
+    <!-- -------------------------------------------------------
+         HERO SECTION + 3D-TILT PLAYER PROFILE CARD
+         ------------------------------------------------------- -->
+    <section id="hero" class="scroll-mt-28 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+      <!-- Left Hero Copy -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full orbit-badge text-xs font-medium text-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Liquid Glass Pitch &amp; Orbit Edition</span>
+        </div>
+
+        <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.08]">
+          Suprim Shrestha
+        </h1>
+
+        <p class="text-base sm:text-lg text-slate-200/90 leading-relaxed max-w-2xl">
+          Creative student, football enthusiast, and digital builder from <span class="text-emerald-300 font-medium">Palungtar-6, Gorkha, Nepal</span>. Blending pitch geometry, orbital motion, and translucent glass interfaces into an interactive web experience.
         </p>
-        <p class="text-xs tracking-[0.24em] uppercase text-emerald-300/80 mt-1">Kickoff...</p>
-    </div>
 
-    <!-- =========================================================
-         RESPONSIVE LIQUID GLASS NAVIGATION BAR
-    ========================================================= -->
-    <header class="fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 pt-4">
-        <div class="max-w-5xl mx-auto glass-panel rounded-2xl px-5 py-3 flex items-center justify-between">
-            <a href="#home" class="font-display text-xl font-extrabold tracking-tight text-white flex items-center gap-0.5">
-                Suprim<span class="text-emerald-400">.</span>
-            </a>
+        <!-- Key Metadata Chips -->
+        <div class="flex flex-wrap gap-3 pt-1">
+          <div class="glass-pill px-4 py-2 rounded-xl text-xs sm:text-sm text-slate-200 flex items-center gap-2">
+            <span class="text-emerald-400 font-semibold">DOB</span>
+            <span>2009-07-08</span>
+          </div>
+          <div class="glass-pill px-4 py-2 rounded-xl text-xs sm:text-sm text-slate-200 flex items-center gap-2">
+            <span class="text-sky-400 font-semibold">ORIGIN</span>
+            <span>Palungtar-6, Gorkha, Nepal</span>
+          </div>
+        </div>
 
-            <!-- Desktop Links -->
-            <nav class="hidden sm:flex items-center gap-7 text-sm font-medium text-slate-200" aria-label="Primary Navigation">
-                <a href="#home" class="nav-link hover:text-emerald-300 transition-colors">Home</a>
-                <a href="#about" class="nav-link hover:text-emerald-300 transition-colors">About</a>
-                <a href="#contact" class="nav-link glass-btn px-4 py-2 rounded-xl font-semibold text-white hover:text-emerald-200">
-                    Contact
-                </a>
-            </nav>
+        <!-- Primary Action Buttons -->
+        <div class="flex flex-wrap items-center gap-3.5 pt-2">
+          <a href="#hud" class="px-5 py-3 rounded-xl font-medium text-sm text-slate-950 bg-gradient-to-r from-emerald-400 to-teal-300 hover:from-emerald-300 hover:to-sky-300 shadow-lg shadow-emerald-500/25 transition transform hover:-translate-y-0.5">
+            Launch Pitch HUD
+          </a>
+          <a href="#contact" class="px-5 py-3 rounded-xl font-medium text-sm text-white glass-pill hover:bg-white/15 transition transform hover:-translate-y-0.5">
+            Get in Touch
+          </a>
+        </div>
+      </div>
 
-            <!-- Mobile Hamburger Toggle -->
-            <button id="mobileMenuBtn" type="button" aria-label="Toggle Menu" aria-expanded="false" aria-controls="mobileMenu"
-                class="sm:hidden glass-btn p-2.5 rounded-xl text-white focus:outline-none">
-                <svg id="menuIconOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                </svg>
-                <svg id="menuIconClose" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                </svg>
+      <!-- Right 3D-Tilt Player Profile Card -->
+      <div class="lg:col-span-5 tilt-scene">
+        <div id="tilt-profile-card" class="tilt-card glass-panel relative p-6 sm:p-7 overflow-hidden">
+          <div id="tilt-glare" class="tilt-glare"></div>
+
+          <!-- Top Card Header -->
+          <div class="tilt-layer flex items-center justify-between gap-4 pb-5 border-b border-white/10">
+            <div>
+              <span class="text-[11px] uppercase tracking-[0.2em] text-emerald-300/90 font-semibold">Player Card // 08</span>
+              <h2 class="font-display text-xl font-bold text-white mt-0.5">Suprim Shrestha</h2>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">
+              ORBIT XI
+            </span>
+          </div>
+
+          <!-- Avatar Slot (photo.png with SS SVG monogram fallback) -->
+          <div class="tilt-layer my-6 flex flex-col sm:flex-row items-center gap-5">
+            <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border border-white/25 bg-gradient-to-br from-emerald-500/20 to-sky-500/20 flex items-center justify-center shrink-0 shadow-xl">
+              <img
+                id="profile-photo"
+                src="photo.png"
+                alt="Suprim Shrestha portrait"
+                class="w-full h-full object-cover"
+              />
+              <!-- Clean SS SVG Monogram Fallback -->
+              <svg
+                id="profile-fallback-svg"
+                class="hidden w-full h-full p-2"
+                viewBox="0 0 120 120"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-label="Suprim Shrestha SS monogram"
+              >
+                <rect width="120" height="120" rx="24" fill="url(#monogramBg)" />
+                <circle cx="60" cy="60" r="42" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="5 4" />
+                <text
+                  x="50%"
+                  y="54%"
+                  dominant-baseline="middle"
+                  text-anchor="middle"
+                  fill="#ffffff"
+                  font-family="Space Grotesk, Inter, sans-serif"
+                  font-size="40"
+                  font-weight="700"
+                  letter-spacing="2"
+                >SS</text>
+                <defs>
+                  <linearGradient id="monogramBg" x1="0" y1="0" x2="120" y2="120">
+                    <stop offset="0%" stop-color="#064e3b" />
+                    <stop offset="55%" stop-color="#0f172a" />
+                    <stop offset="100%" stop-color="#0369a1" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+
+            <div class="text-center sm:text-left space-y-1.5 min-w-0">
+              <p class="text-xs uppercase tracking-wider text-slate-400">Location</p>
+              <p class="text-sm font-medium text-white">Palungtar-6, Gorkha, Nepal</p>
+              <p class="text-xs uppercase tracking-wider text-slate-400 pt-1">Date of Birth</p>
+              <p class="text-sm font-medium text-emerald-300">2009-07-08</p>
+            </div>
+          </div>
+
+          <!-- Compact Telemetry Bars -->
+          <div class="tilt-layer space-y-3 pt-2 border-t border-white/10 text-xs">
+            <div>
+              <div class="flex justify-between text-slate-300 mb-1">
+                <span>Pitch Vision &amp; Tempo</span>
+                <span class="text-emerald-300 font-semibold">92</span>
+              </div>
+              <div class="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div class="h-full w-[92%] rounded-full bg-gradient-to-r from-emerald-400 to-teal-300"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-slate-300 mb-1">
+                <span>Orbital Curve &amp; Precision</span>
+                <span class="text-sky-300 font-semibold">89</span>
+              </div>
+              <div class="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div class="h-full w-[89%] rounded-full bg-gradient-to-r from-sky-400 to-emerald-300"></div>
+              </div>
+            </div>
+          </div>
+
+          <p class="tilt-layer mt-4 text-[11px] text-slate-400 text-center">
+            Move cursor or touch to tilt card in 3D
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------
+         PITCH-SIDE HUD + INTERACTIVE KICK BALL + PARALLAX CONTROLS
+         ------------------------------------------------------- -->
+    <section id="hud" class="scroll-mt-28 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">Interactive Telemetry</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Pitch-Side HUD &amp; Orbit Controls</h2>
+        </div>
+        <p class="text-sm text-slate-300 max-w-md">
+          Launch an arc kick across the pitch lane and tune the 3D/2D background parallax sensitivity.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Interactive Kick Ball Arc Lane -->
+        <div class="lg:col-span-7 glass-panel p-6 sm:p-7 flex flex-col justify-between space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display text-lg font-semibold text-white">Arc Kick Simulator</h3>
+              <p class="text-xs text-slate-300">Select angle &amp; power, then kick into the orbital target zone.</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-mono">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">
+                KICKS: <strong id="kick-count-val">0</strong>
+              </span>
+              <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-300">
+                APEX: <strong id="kick-apex-val">0.0m</strong>
+              </span>
+            </div>
+          </div>
+
+          <!-- Pitch Arc Arena -->
+          <div class="relative w-full h-48 sm:h-56 rounded-2xl overflow-hidden border border-white/15 bg-gradient-to-b from-emerald-950/70 via-[#071c15]/85 to-[#040d0a]/95">
+            <!-- Pitch Yard Markings & Arc Preview SVG -->
+            <svg id="hud-pitch-svg" class="absolute inset-0 w-full h-full" viewBox="0 0 600 220" preserveAspectRatio="none">
+              <!-- Subtle field grid -->
+              <line x1="0" y1="184" x2="600" y2="184" stroke="rgba(52,211,153,0.35)" stroke-width="2" />
+              <ellipse cx="300" cy="184" rx="180" ry="22" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" stroke-dasharray="6 5" />
+              <circle cx="520" cy="72" r="24" fill="none" stroke="rgba(56,189,248,0.45)" stroke-width="2" stroke-dasharray="4 4" />
+              <circle cx="520" cy="72" r="7" fill="rgba(56,189,248,0.75)" />
+              <!-- Dynamic trajectory path -->
+              <path id="hud-arc-path" d="M 76 172 Q 298 42 520 72" fill="none" stroke="url(#arcGrad)" stroke-width="2.5" stroke-dasharray="5 5" opacity="0.7" />
+              <defs>
+                <linearGradient id="arcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#34d399" />
+                  <stop offset="100%" stop-color="#38bdf8" />
+                </linearGradient>
+              </defs>
+            </svg>
+
+            <!-- Kick Ball -->
+            <div id="hud-ball" class="hud-ball absolute left-[11%] bottom-[22%] w-8 h-8 -ml-4 -mb-4">
+              <svg class="w-full h-full" viewBox="0 0 40 40" fill="none">
+                <circle cx="20" cy="20" r="18" fill="#f8fafc" stroke="#10b981" stroke-width="2" />
+                <polygon points="20,10 27,15 24.5,24 15.5,24 13,15" fill="#061611" />
+              </svg>
+            </div>
+
+            <!-- HUD Status Pill -->
+            <div id="hud-status-badge" class="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-medium bg-black/50 border border-white/15 text-emerald-200 backdrop-blur-md">
+              Ready on Spot
+            </div>
+          </div>
+
+          <!-- Launch & Trajectory Controls -->
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3 flex-1 min-w-[200px]">
+              <label for="arc-height-slider" class="text-xs text-slate-300 whitespace-nowrap">Arc Lift</label>
+              <input id="arc-height-slider" type="range" min="35" max="125" value="80" class="glass-slider w-full" />
+              <span id="arc-height-label" class="text-xs font-mono text-emerald-300 w-10 text-right">80%</span>
+            </div>
+
+            <button
+              id="kick-ball-btn"
+              type="button"
+              class="px-5 py-2.5 rounded-xl font-semibold text-sm text-slate-950 bg-gradient-to-r from-emerald-400 via-teal-300 to-sky-400 hover:brightness-110 active:scale-95 shadow-lg shadow-emerald-500/20 transition cursor-pointer"
+            >
+              Kick Ball
             </button>
+          </div>
         </div>
 
-        <!-- Mobile Menu Dropdown -->
-        <div id="mobileMenu" class="hidden sm:hidden max-w-5xl mx-auto mt-2 glass-panel rounded-2xl p-3 flex flex-col gap-1 text-sm font-medium">
-            <a href="#home" class="mobile-nav-link px-4 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-emerald-300 transition">Home</a>
-            <a href="#about" class="mobile-nav-link px-4 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 hover:text-emerald-300 transition">About</a>
-            <a href="#contact" class="mobile-nav-link px-4 py-2.5 rounded-xl text-emerald-300 hover:bg-white/10 transition">Contact</a>
+        <!-- Parallax & Scene Controls Panel -->
+        <div class="lg:col-span-5 glass-panel p-6 sm:p-7 flex flex-col justify-between space-y-6">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display text-lg font-semibold text-white">Orbit &amp; Parallax</h3>
+              <span id="renderer-badge" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-sky-400/15 text-sky-300 border border-sky-400/30">
+                Initializing...
+              </span>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Adjust how strongly pointer movement and scroll depth shift the 3D stadium grid, icosahedron core, orbital rings, and particles.
+            </p>
+
+            <div class="space-y-2 pt-2">
+              <div class="flex justify-between text-xs">
+                <label for="parallax-sensitivity" class="text-slate-300 font-medium">Parallax Sensitivity</label>
+                <span id="sensitivity-readout" class="font-mono text-emerald-300">1.00x</span>
+              </div>
+              <input
+                id="parallax-sensitivity"
+                type="range"
+                min="0"
+                max="2.5"
+                step="0.05"
+                value="1.0"
+                class="glass-slider w-full"
+              />
+              <div class="flex justify-between text-[11px] text-slate-400">
+                <span>Static (0.0x)</span>
+                <span>Balanced (1.0x)</span>
+                <span>Hyper (2.5x)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+            <div class="text-xs text-slate-400">
+              <span>Offset: </span>
+              <span id="parallax-coords" class="font-mono text-slate-200">X 0.00 · Y 0.00</span>
+            </div>
+            <button
+              id="reset-parallax-btn"
+              type="button"
+              class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/15 transition cursor-pointer"
+            >
+              Reset View
+            </button>
+          </div>
         </div>
-    </header>
+      </div>
+    </section>
 
-    <!-- =========================================================
-         MAIN CONTENT
-    ========================================================= -->
-    <main>
-        <!-- HERO & 3D-TILT PLAYER PROFILE CARD -->
-        <section id="home" class="min-h-screen flex items-center justify-center px-4 sm:px-6 pt-28 pb-16">
-            <div class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+    <!-- -------------------------------------------------------
+         ABOUT SECTION
+         ------------------------------------------------------- -->
+    <section id="about" class="scroll-mt-28 space-y-6">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-[0.2em] text-sky-300">Profile &amp; Story</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">About Suprim Shrestha</h2>
+      </div>
 
-                <!-- Hero Copy -->
-                <div class="lg:col-span-6 text-center lg:text-left space-y-5">
-                    <div class="inline-flex items-center gap-2 glass-subcard px-4 py-1.5 rounded-full text-xs font-semibold tracking-[0.18em] uppercase text-emerald-300">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        Football Portfolio
-                    </div>
-
-                    <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.1]">
-                        Hi, I'm <br class="hidden sm:inline">
-                        <span class="bg-gradient-to-r from-emerald-300 via-teal-200 to-sky-300 bg-clip-text text-transparent">
-                            Suprim Shrestha
-                        </span>
-                    </h1>
-
-                    <p class="text-slate-200/90 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 leading-relaxed">
-                        Welcome to my personal portfolio — inspired by the pace, precision, and spirit of football from Gorkha, Nepal.
-                    </p>
-
-                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
-                        <a href="#about" class="px-6 py-3 rounded-xl bg-emerald-400/90 text-slate-950 font-semibold text-sm hover:bg-emerald-300 transition shadow-lg shadow-emerald-500/25">
-                            Explore About
-                        </a>
-                        <a href="#contact" class="glass-btn px-6 py-3 rounded-xl text-white font-medium text-sm">
-                            Contact Me
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Centerpiece 3D-Tilt Liquid Glass Profile Card -->
-                <div class="lg:col-span-6 flex justify-center lg:justify-end">
-                    <div id="profileTiltCard" class="glass-panel tilt-card rounded-3xl p-7 sm:p-8 w-full max-w-md">
-                        <div class="flex flex-col items-center text-center relative z-10">
-                            <!-- Avatar Slot (photo.png with inline SS monogram SVG fallback) -->
-                            <div class="relative w-32 h-32 sm:w-36 sm:h-36 rounded-full p-1 bg-gradient-to-br from-emerald-300 via-teal-400/60 to-sky-400 shadow-xl shadow-emerald-500/20">
-                                <div class="w-full h-full rounded-full overflow-hidden bg-slate-950/90 flex items-center justify-center relative">
-                                    <img
-                                        id="profilePhoto"
-                                        src="photo.png"
-                                        alt="Suprim Shrestha"
-                                        class="w-full h-full object-cover"
-                                        onerror="this.style.display='none'; document.getElementById('ssFallbackSvg').classList.remove('hidden');"
-                                    >
-                                    <svg id="ssFallbackSvg" class="hidden w-full h-full" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SS Monogram">
-                                        <defs>
-                                            <linearGradient id="ssGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
-                                                <stop offset="0%" stop-color="#064e3b"/>
-                                                <stop offset="55%" stop-color="#0f172a"/>
-                                                <stop offset="100%" stop-color="#082f49"/>
-                                            </linearGradient>
-                                            <linearGradient id="ssTextGrad" x1="25" y1="25" x2="95" y2="95" gradientUnits="userSpaceOnUse">
-                                                <stop offset="0%" stop-color="#6ee7b7"/>
-                                                <stop offset="100%" stop-color="#bae6fd"/>
-                                            </linearGradient>
-                                        </defs>
-                                        <rect width="120" height="120" fill="url(#ssGrad)"/>
-                                        <circle cx="60" cy="60" r="52" stroke="#34d399" stroke-opacity="0.35" stroke-width="1.5"/>
-                                        <text x="60" y="72" text-anchor="middle" fill="url(#ssTextGrad)" font-family="Outfit, Inter, sans-serif" font-size="44" font-weight="800" letter-spacing="2">SS</text>
-                                    </svg>
-                                </div>
-                            </div>
-
-                            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-5">
-                                Suprim Shrestha
-                            </h2>
-                            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300 mt-1">
-                                Player Profile
-                            </p>
-                        </div>
-
-                        <!-- Core Player Details -->
-                        <div class="mt-7 space-y-3 relative z-10">
-                            <div class="glass-subcard rounded-2xl p-4 flex items-center justify-between gap-3">
-                                <div>
-                                    <p class="text-[11px] uppercase tracking-widest text-slate-300">Date of Birth</p>
-                                    <p class="text-base font-semibold text-white mt-0.5">2009-07-08</p>
-                                </div>
-                                <svg class="w-5 h-5 text-emerald-300/90 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                                </svg>
-                            </div>
-
-                            <div class="glass-subcard rounded-2xl p-4 flex items-center justify-between gap-3">
-                                <div>
-                                    <p class="text-[11px] uppercase tracking-widest text-slate-300">Location</p>
-                                    <p class="text-base font-semibold text-white mt-0.5">Palungtar-6, Gorkha, Nepal</p>
-                                </div>
-                                <svg class="w-5 h-5 text-emerald-300/90 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                </svg>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ABOUT SECTION WITH LIQUID GLASS CARDS -->
-        <section id="about" class="py-16 px-4 sm:px-6">
-            <div class="max-w-5xl mx-auto">
-                <div class="text-center mb-10">
-                    <span class="text-xs font-semibold tracking-[0.2em] uppercase text-emerald-300">Overview</span>
-                    <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2">About Me</h2>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div class="glass-panel rounded-3xl p-7">
-                        <div class="w-11 h-11 rounded-2xl glass-subcard flex items-center justify-center text-emerald-300 mb-5">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                            </svg>
-                        </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-2">Identity</h3>
-                        <p class="text-slate-200/85 text-sm leading-relaxed">
-                            I'm Suprim Shrestha, born on 2009-07-08, focused on growth, consistency, and bringing energy to everything I take on.
-                        </p>
-                    </div>
-
-                    <div class="glass-panel rounded-3xl p-7">
-                        <div class="w-11 h-11 rounded-2xl glass-subcard flex items-center justify-center text-emerald-300 mb-5">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <circle cx="12" cy="12" r="9" stroke-width="1.75"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 3v4m0 10v4M3 12h4m10 0h4M6.5 6.5l2.5 2.5m6 6l2.5 2.5m0-11L15 9m-6 6l-2.5 2.5"/>
-                            </svg>
-                        </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-2">Football Drive</h3>
-                        <p class="text-slate-200/85 text-sm leading-relaxed">
-                            Football shapes how I approach teamwork, resilience, and quick decision-making every single day on the pitch.
-                        </p>
-                    </div>
-
-                    <div class="glass-panel rounded-3xl p-7">
-                        <div class="w-11 h-11 rounded-2xl glass-subcard flex items-center justify-center text-emerald-300 mb-5">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            </svg>
-                        </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-2">Palungtar Roots</h3>
-                        <p class="text-slate-200/85 text-sm leading-relaxed">
-                            Based in Palungtar-6, Gorkha, Nepal — rooted in local pride, community connection, and forward momentum.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- CONTACT SECTION -->
-        <section id="contact" class="py-16 px-4 sm:px-6">
-            <div class="max-w-3xl mx-auto glass-panel rounded-3xl p-7 sm:p-10">
-                <div class="text-center">
-                    <span class="text-xs font-semibold tracking-[0.2em] uppercase text-emerald-300">Direct Connect</span>
-                    <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2">Contact</h2>
-                    <p class="text-slate-200/90 text-sm sm:text-base mt-2 max-w-md mx-auto">
-                        Send a message or copy my email address directly.
-                    </p>
-
-                    <!-- Email Display & Copy Button -->
-                    <div class="mt-6 inline-flex flex-wrap items-center justify-center gap-3 glass-subcard px-4 py-2.5 rounded-2xl">
-                        <a href="mailto:cannystha05@gmail.com" class="text-sm sm:text-base font-medium text-emerald-300 hover:text-emerald-200 transition break-all">
-                            cannystha05@gmail.com
-                        </a>
-                        <button type="button" id="copyEmailBtn" class="glass-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white">
-                            Copy Email
-                        </button>
-                    </div>
-
-                    <p id="copyToast" class="text-emerald-300 text-xs font-semibold mt-3 h-4 opacity-0 transition-opacity duration-300" aria-live="polite"></p>
-                </div>
-
-                <!-- Validated Contact Form -->
-                <form id="contactForm" class="mt-6 space-y-4 text-left" novalidate>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label for="senderName" class="block text-xs font-medium uppercase tracking-wider text-slate-300 mb-1.5">Name</label>
-                            <input id="senderName" name="name" type="text" required placeholder="Your name"
-                                class="w-full glass-subcard rounded-xl px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400/70 transition">
-                        </div>
-                        <div>
-                            <label for="senderEmail" class="block text-xs font-medium uppercase tracking-wider text-slate-300 mb-1.5">Email</label>
-                            <input id="senderEmail" name="email" type="email" required placeholder="you@example.com"
-                                class="w-full glass-subcard rounded-xl px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400/70 transition">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label for="mailSubject" class="block text-xs font-medium uppercase tracking-wider text-slate-300 mb-1.5">Subject</label>
-                        <input id="mailSubject" name="subject" type="text" required placeholder="Subject"
-                            class="w-full glass-subcard rounded-xl px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400/70 transition">
-                    </div>
-
-                    <div>
-                        <label for="mailMessage" class="block text-xs font-medium uppercase tracking-wider text-slate-300 mb-1.5">Message</label>
-                        <textarea id="mailMessage" name="message" rows="4" required placeholder="Write your message..."
-                            class="w-full glass-subcard rounded-xl px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400/70 transition resize-none"></textarea>
-                    </div>
-
-                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
-                        <button type="submit" class="px-7 py-3 rounded-xl bg-emerald-400/90 text-slate-950 font-semibold text-sm hover:bg-emerald-300 transition shadow-lg shadow-emerald-500/25 cursor-pointer">
-                            Send Message
-                        </button>
-                        <p id="formStatus" class="text-xs font-medium transition-opacity duration-300 opacity-0" aria-live="polite"></p>
-                    </div>
-                </form>
-            </div>
-        </section>
-    </main>
-
-    <!-- =========================================================
-         MINIMAL FOOTER
-    ========================================================= -->
-    <footer class="px-4 pb-8 pt-6">
-        <div class="max-w-5xl mx-auto glass-panel rounded-2xl py-5 text-center text-slate-200/85 text-sm">
-            <p>&copy; 2026 Suprim Shrestha</p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="md:col-span-2 glass-panel p-6 sm:p-8 space-y-4">
+          <h3 class="font-display text-xl font-semibold text-white">Grounded in Palungtar, Built for Motion</h3>
+          <p class="text-sm sm:text-base text-slate-200/90 leading-relaxed">
+            Born on <strong class="text-white">July 8, 2009</strong> in <strong class="text-emerald-300">Palungtar-6, Gorkha, Nepal</strong>, Suprim Shrestha brings together discipline from the football pitch with curiosity for modern web craft and visual design.
+          </p>
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+            This portfolio pairs crisp frosted-glass surfaces with spatial geometry—reimagining stadium lines, rotating polyhedra, and orbital trajectories as an interactive digital space.
+          </p>
         </div>
-    </footer>
 
-    <!-- =========================================================
-         EMBEDDED JAVASCRIPT
-    ========================================================= -->
-    <script>
-        (function () {
-            'use strict';
+        <div class="glass-panel p-6 sm:p-8 flex flex-col justify-between space-y-5">
+          <h3 class="font-display text-lg font-semibold text-white">Quick Facts</h3>
+          <dl class="space-y-3.5 text-sm">
+            <div class="flex justify-between gap-2 border-b border-white/10 pb-2.5">
+              <dt class="text-slate-400">Full Name</dt>
+              <dd class="font-medium text-white text-right">Suprim Shrestha</dd>
+            </div>
+            <div class="flex justify-between gap-2 border-b border-white/10 pb-2.5">
+              <dt class="text-slate-400">Date of Birth</dt>
+              <dd class="font-medium text-emerald-300 text-right">2009-07-08</dd>
+            </div>
+            <div class="flex justify-between gap-2 border-b border-white/10 pb-2.5">
+              <dt class="text-slate-400">Location</dt>
+              <dd class="font-medium text-white text-right">Palungtar-6, Gorkha, Nepal</dd>
+            </div>
+            <div class="flex justify-between gap-2">
+              <dt class="text-slate-400">Email</dt>
+              <dd class="font-medium text-sky-300 text-right break-all">cannystha05@gmail.com</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
 
-            // 1. Preloader dismissal after ~1.8s with safe fallback timeout
-            const preloader = document.getElementById('preloader');
-            let preloaderDismissed = false;
+    <!-- -------------------------------------------------------
+         CONTACT SECTION: Copy Email + Validated mailto: Form
+         ------------------------------------------------------- -->
+    <section id="contact" class="scroll-mt-28 space-y-6">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">Direct Connect</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Contact</h2>
+      </div>
 
-            function dismissPreloader() {
-                if (preloaderDismissed || !preloader) return;
-                preloaderDismissed = true;
-                preloader.classList.add('is-hidden');
-                setTimeout(function () {
-                    preloader.style.display = 'none';
-                }, 480);
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Direct Email & Copy Card -->
+        <div class="lg:col-span-5 glass-panel p-6 sm:p-8 flex flex-col justify-between space-y-6">
+          <div class="space-y-3">
+            <h3 class="font-display text-xl font-semibold text-white">Send a Note</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Have a project idea, collaboration, or message? Copy the address directly or compose an email using the form.
+            </p>
+          </div>
+
+          <div class="space-y-3">
+            <div class="p-4 rounded-2xl bg-black/35 border border-white/15 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <span class="block text-[11px] uppercase tracking-wider text-slate-400">Contact Email</span>
+                <a href="mailto:cannystha05@gmail.com" class="text-sm font-medium text-emerald-300 hover:underline break-all">
+                  cannystha05@gmail.com
+                </a>
+              </div>
+              <button
+                id="copy-email-btn"
+                type="button"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-950 bg-emerald-400 hover:bg-emerald-300 active:scale-95 transition shrink-0 cursor-pointer"
+              >
+                Copy Email
+              </button>
+            </div>
+
+            <!-- Accessible Feedback Banner -->
+            <div id="copy-feedback" role="status" aria-live="polite" class="min-h-[22px] text-xs font-medium text-emerald-300 px-1"></div>
+          </div>
+        </div>
+
+        <!-- Validated mailto: Contact Form -->
+        <div class="lg:col-span-7 glass-panel p-6 sm:p-8">
+          <form id="mailto-contact-form" novalidate class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="sender-name" class="block text-xs font-medium text-slate-300 mb-1.5">Your Name *</label>
+                <input
+                  id="sender-name"
+                  name="name"
+                  type="text"
+                  required
+                  placeholder="Enter your name"
+                  class="glass-input w-full px-4 py-2.5 rounded-xl text-sm placeholder:text-slate-500"
+                />
+              </div>
+              <div>
+                <label for="sender-email" class="block text-xs font-medium text-slate-300 mb-1.5">Your Email *</label>
+                <input
+                  id="sender-email"
+                  name="email"
+                  type="email"
+                  required
+                  placeholder="you@example.com"
+                  class="glass-input w-full px-4 py-2.5 rounded-xl text-sm placeholder:text-slate-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="sender-subject" class="block text-xs font-medium text-slate-300 mb-1.5">Subject *</label>
+              <input
+                id="sender-subject"
+                name="subject"
+                type="text"
+                required
+                placeholder="What is this about?"
+                class="glass-input w-full px-4 py-2.5 rounded-xl text-sm placeholder:text-slate-500"
+              />
+            </div>
+
+            <div>
+              <label for="sender-message" class="block text-xs font-medium text-slate-300 mb-1.5">Message *</label>
+              <textarea
+                id="sender-message"
+                name="message"
+                rows="4"
+                required
+                placeholder="Write your message here..."
+                class="glass-input w-full px-4 py-2.5 rounded-xl text-sm placeholder:text-slate-500 resize-y"
+              ></textarea>
+            </div>
+
+            <!-- Form Validation / Mailto Status Box -->
+            <div id="form-status-box" role="alert" aria-live="polite" class="hidden px-4 py-3 rounded-xl text-xs font-medium border"></div>
+
+            <div class="pt-1 flex flex-wrap items-center justify-between gap-3">
+              <span class="text-xs text-slate-400">Opens your default mail app via <code class="text-slate-300">mailto:</code></span>
+              <button
+                type="submit"
+                class="px-6 py-3 rounded-xl text-sm font-semibold text-slate-950 bg-gradient-to-r from-emerald-400 to-sky-400 hover:brightness-110 active:scale-95 shadow-lg shadow-emerald-500/20 transition cursor-pointer"
+              >
+                Open Mail Client
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       MINIMAL FOOTER
+       ========================================================= -->
+  <footer class="relative z-10 border-t border-white/10 bg-black/35 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-slate-400">
+      <p>&copy; 2026 Suprim Shrestha</p>
+      <p class="text-slate-500">Palungtar-6, Gorkha, Nepal</p>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       EMBEDDED APPLICATION SCRIPT
+       ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------
+         1. PRELOADER DISMISSAL (Load + Fallback Timer)
+         ------------------------------------------------------- */
+      const preloader = document.getElementById('preloader');
+      const skipPreloaderBtn = document.getElementById('skip-preloader-btn');
+      let preloaderDismissed = false;
+
+      function dismissPreloader() {
+        if (preloaderDismissed) return;
+        preloaderDismissed = true;
+        if (preloader) {
+          preloader.classList.add('is-dismissed');
+          setTimeout(() => {
+            if (preloader && preloader.parentNode) {
+              preloader.style.display = 'none';
             }
+          }, 550);
+        }
+      }
 
-            window.addEventListener('load', function () {
-                setTimeout(dismissPreloader, 1800);
-            });
-            setTimeout(dismissPreloader, 2400);
+      if (skipPreloaderBtn) {
+        skipPreloaderBtn.addEventListener('click', dismissPreloader);
+      }
 
-            // 2. Explicit muted, loop, and play handling for video.mp4
-            const bgVideo = document.getElementById('bgVideo');
-            if (bgVideo) {
-                bgVideo.muted = true;
-                bgVideo.loop = true;
-                bgVideo.playsInline = true;
+      // Dismiss shortly after window load, with a guaranteed fallback timeout
+      window.addEventListener('load', () => {
+        setTimeout(dismissPreloader, 450);
+      });
+      setTimeout(dismissPreloader, 2200);
 
-                function tryPlayBackgroundVideo() {
-                    bgVideo.muted = true;
-                    const playAttempt = bgVideo.play();
-                    if (playAttempt && typeof playAttempt.catch === 'function') {
-                        playAttempt.catch(function () {
-                            // Keep dark gradient fallback visible if autoplay is blocked
-                        });
-                    }
-                }
+      /* -------------------------------------------------------
+         2. PROFILE IMAGE FALLBACK (photo.png -> SS SVG Monogram)
+         ------------------------------------------------------- */
+      const profilePhoto = document.getElementById('profile-photo');
+      const profileFallbackSvg = document.getElementById('profile-fallback-svg');
 
-                bgVideo.addEventListener('canplay', tryPlayBackgroundVideo, { once: true });
-                bgVideo.addEventListener('error', function () {
-                    bgVideo.style.display = 'none';
-                });
+      function showMonogramFallback() {
+        if (profilePhoto) profilePhoto.classList.add('hidden');
+        if (profileFallbackSvg) profileFallbackSvg.classList.remove('hidden');
+      }
 
-                tryPlayBackgroundVideo();
+      if (profilePhoto) {
+        profilePhoto.addEventListener('error', showMonogramFallback);
+        if (profilePhoto.complete && profilePhoto.naturalWidth === 0) {
+          showMonogramFallback();
+        }
+      }
+
+      /* -------------------------------------------------------
+         3. NAVBAR MOBILE MENU & ACTIVE SCROLL HIGHLIGHTING
+         ------------------------------------------------------- */
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      const menuIconOpen = document.getElementById('menu-icon-open');
+      const menuIconClose = document.getElementById('menu-icon-close');
+      const navLinks = Array.from(document.querySelectorAll('[data-nav-link]'));
+      const trackedSections = ['hero', 'hud', 'about', 'contact']
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+
+      function setMobileMenuState(isOpen) {
+        if (!mobileMenu || !mobileMenuBtn) return;
+        mobileMenu.classList.toggle('hidden', !isOpen);
+        mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
+        if (menuIconOpen) menuIconOpen.classList.toggle('hidden', isOpen);
+        if (menuIconClose) menuIconClose.classList.toggle('hidden', !isOpen);
+      }
+
+      if (mobileMenuBtn && mobileMenu) {
+        mobileMenuBtn.addEventListener('click', () => {
+          const isCurrentlyExpanded = mobileMenuBtn.getAttribute('aria-expanded') === 'true';
+          setMobileMenuState(!isCurrentlyExpanded);
+        });
+
+        mobileMenu.querySelectorAll('a').forEach((link) => {
+          link.addEventListener('click', () => setMobileMenuState(false));
+        });
+      }
+
+      function updateActiveNavLink() {
+        const scrollPosition = window.scrollY + 180;
+        let currentId = 'hero';
+
+        for (const section of trackedSections) {
+          const top = section.offsetTop;
+          const height = section.offsetHeight;
+          if (scrollPosition >= top && scrollPosition < top + height) {
+            currentId = section.id;
+            break;
+          }
+        }
+
+        // Handle bottom of page edge case
+        if ((window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 40)) {
+          currentId = 'contact';
+        }
+
+        navLinks.forEach((link) => {
+          const targetId = link.getAttribute('data-nav-link');
+          link.classList.toggle('active', targetId === currentId);
+        });
+      }
+
+      window.addEventListener('scroll', updateActiveNavLink, { passive: true });
+      updateActiveNavLink();
+
+      /* -------------------------------------------------------
+         4. SHARED PARALLAX STATE (Mouse + Scroll + Controls)
+         ------------------------------------------------------- */
+      const parallaxState = {
+        sensitivity: 1.0,
+        targetPointerX: 0,
+        targetPointerY: 0,
+        currentPointerX: 0,
+        currentPointerY: 0,
+        scrollProgress: 0,
+        resetRequested: false
+      };
+
+      const sensitivitySlider = document.getElementById('parallax-sensitivity');
+      const sensitivityReadout = document.getElementById('sensitivity-readout');
+      const resetParallaxBtn = document.getElementById('reset-parallax-btn');
+      const parallaxCoordsEl = document.getElementById('parallax-coords');
+
+      if (sensitivitySlider && sensitivityReadout) {
+        sensitivitySlider.addEventListener('input', () => {
+          const val = parseFloat(sensitivitySlider.value) || 0;
+          parallaxState.sensitivity = val;
+          sensitivityReadout.textContent = `${val.toFixed(2)}x`;
+        });
+      }
+
+      if (resetParallaxBtn) {
+        resetParallaxBtn.addEventListener('click', () => {
+          parallaxState.targetPointerX = 0;
+          parallaxState.targetPointerY = 0;
+          parallaxState.currentPointerX = 0;
+          parallaxState.currentPointerY = 0;
+          parallaxState.resetRequested = true;
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      window.addEventListener('pointermove', (e) => {
+        const nx = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
+        const ny = (e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
+        parallaxState.targetPointerX = nx;
+        parallaxState.targetPointerY = ny;
+      }, { passive: true });
+
+      function updateScrollProgress() {
+        const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+        parallaxState.scrollProgress = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+      }
+
+      window.addEventListener('scroll', updateScrollProgress, { passive: true });
+      updateScrollProgress();
+
+      /* -------------------------------------------------------
+         5. THREE.JS 3D SCENE + 2D CANVAS FALLBACK
+         ------------------------------------------------------- */
+      const bgStage = document.getElementById('bg-stage');
+      const rendererBadge = document.getElementById('renderer-badge');
+
+      function initBackgroundScene() {
+        let canUseThree = typeof window.THREE !== 'undefined';
+        let webglAvailable = false;
+
+        if (canUseThree) {
+          try {
+            const testCanvas = document.createElement('canvas');
+            const gl = testCanvas.getContext('webgl2') || testCanvas.getContext('webgl') || testCanvas.getContext('experimental-webgl');
+            webglAvailable = Boolean(gl);
+          } catch (err) {
+            webglAvailable = false;
+          }
+        }
+
+        if (canUseThree && webglAvailable) {
+          try {
+            initThreeScene();
+            if (rendererBadge) rendererBadge.textContent = 'Three.js 3D';
+            return;
+          } catch (err) {
+            console.warn('Three.js initialization failed, falling back to 2D canvas:', err);
+          }
+        }
+
+        init2DFallbackScene();
+        if (rendererBadge) rendererBadge.textContent = '2D Canvas Fallback';
+      }
+
+      function initThreeScene() {
+        const THREE = window.THREE;
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x050c09, 0.024);
+
+        const camera = new THREE.PerspectiveCamera(
+          52,
+          Math.max(bgStage.clientWidth, 1) / Math.max(bgStage.clientHeight, 1),
+          0.1,
+          120
+        );
+        camera.position.set(0, 4.2, 13.5);
+        camera.lookAt(0, 0.5, 0);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(bgStage.clientWidth, bgStage.clientHeight);
+        renderer.setClearColor(0x000000, 0);
+        bgStage.innerHTML = '';
+        bgStage.appendChild(renderer.domElement);
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0x86efac, 0.75);
+        scene.add(ambientLight);
+
+        const emeraldLight = new THREE.PointLight(0x10b981, 2.2, 35);
+        emeraldLight.position.set(-6, 6, 6);
+        scene.add(emeraldLight);
+
+        const skyLight = new THREE.PointLight(0x38bdf8, 2.0, 35);
+        skyLight.position.set(7, 5, 5);
+        scene.add(skyLight);
+
+        // Root group for parallax
+        const worldGroup = new THREE.Group();
+        scene.add(worldGroup);
+
+        // 1. 3D Pitch / Stadium Grid
+        const gridHelper = new THREE.GridHelper(34, 28, 0x34d399, 0x134e4a);
+        gridHelper.position.set(0, -2.4, -2);
+        gridHelper.material.transparent = true;
+        gridHelper.material.opacity = 0.34;
+        worldGroup.add(gridHelper);
+
+        // Center pitch circle ring on the grid plane
+        const centerCircleGeo = new THREE.RingGeometry(2.6, 2.74, 64);
+        const centerCircleMat = new THREE.MeshBasicMaterial({
+          color: 0x34d399,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.38
+        });
+        const centerCircle = new THREE.Mesh(centerCircleGeo, centerCircleMat);
+        centerCircle.rotation.x = -Math.PI / 2;
+        centerCircle.position.set(0, -2.36, -2);
+        worldGroup.add(centerCircle);
+
+        // 2. Central Faceted Football / Icosahedron Mesh + Wireframe Overlay
+        const coreGroup = new THREE.Group();
+        coreGroup.position.set(2.4, 1.1, -1.5);
+        worldGroup.add(coreGroup);
+
+        const icoGeo = new THREE.IcosahedronGeometry(1.75, 1);
+        const icoMat = new THREE.MeshStandardMaterial({
+          color: 0x10b981,
+          emissive: 0x064e3b,
+          emissiveIntensity: 0.45,
+          roughness: 0.25,
+          metalness: 0.35,
+          flatShading: true,
+          transparent: true,
+          opacity: 0.84
+        });
+        const icoMesh = new THREE.Mesh(icoGeo, icoMat);
+        coreGroup.add(icoMesh);
+
+        const wireGeo = new THREE.IcosahedronGeometry(1.79, 1);
+        const wireMat = new THREE.MeshBasicMaterial({
+          color: 0xa7f3d0,
+          wireframe: true,
+          transparent: true,
+          opacity: 0.45
+        });
+        const wireMesh = new THREE.Mesh(wireGeo, wireMat);
+        coreGroup.add(wireMesh);
+
+        // 3. Orbital Rings
+        const ring1Geo = new THREE.TorusGeometry(2.85, 0.025, 16, 100);
+        const ring1Mat = new THREE.MeshBasicMaterial({
+          color: 0x38bdf8,
+          transparent: true,
+          opacity: 0.65
+        });
+        const orbitRing1 = new THREE.Mesh(ring1Geo, ring1Mat);
+        orbitRing1.rotation.set(Math.PI * 0.36, Math.PI * 0.12, 0);
+        coreGroup.add(orbitRing1);
+
+        const ring2Geo = new THREE.TorusGeometry(3.55, 0.02, 16, 100);
+        const ring2Mat = new THREE.MeshBasicMaterial({
+          color: 0x34d399,
+          transparent: true,
+          opacity: 0.45
+        });
+        const orbitRing2 = new THREE.Mesh(ring2Geo, ring2Mat);
+        orbitRing2.rotation.set(-Math.PI * 0.28, Math.PI * 0.25, Math.PI * 0.15);
+        coreGroup.add(orbitRing2);
+
+        // 4. Depth Particles
+        const particleCount = 420;
+        const positions = new Float32Array(particleCount * 3);
+        const colors = new Float32Array(particleCount * 3);
+        const colorA = new THREE.Color(0x34d399);
+        const colorB = new THREE.Color(0x38bdf8);
+
+        for (let i = 0; i < particleCount; i++) {
+          const i3 = i * 3;
+          positions[i3] = (Math.random() - 0.5) * 32;
+          positions[i3 + 1] = (Math.random() - 0.3) * 18;
+          positions[i3 + 2] = (Math.random() - 0.5) * 28 - 2;
+
+          const mixed = colorA.clone().lerp(colorB, Math.random());
+          colors[i3] = mixed.r;
+          colors[i3 + 1] = mixed.g;
+          colors[i3 + 2] = mixed.b;
+        }
+
+        const particleGeo = new THREE.BufferGeometry();
+        particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        particleGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const particleMat = new THREE.PointsMaterial({
+          size: 0.11,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.75
+        });
+        const particles = new THREE.Points(particleGeo, particleMat);
+        worldGroup.add(particles);
+
+        function handleResize() {
+          const width = Math.max(bgStage.clientWidth, 1);
+          const height = Math.max(bgStage.clientHeight, 1);
+          camera.aspect = width / height;
+          camera.updateProjectionMatrix();
+          renderer.setSize(width, height);
+        }
+
+        window.addEventListener('resize', handleResize);
+
+        const clock = new THREE.Clock();
+
+        function animate3D() {
+          requestAnimationFrame(animate3D);
+          const elapsed = clock.getElapsedTime();
+
+          // Smooth pointer interpolation
+          const lerpFactor = parallaxState.resetRequested ? 0.25 : 0.07;
+          parallaxState.currentPointerX += (parallaxState.targetPointerX - parallaxState.currentPointerX) * lerpFactor;
+          parallaxState.currentPointerY += (parallaxState.targetPointerY - parallaxState.currentPointerY) * lerpFactor;
+          parallaxState.resetRequested = false;
+
+          const sens = parallaxState.sensitivity;
+          const px = parallaxState.currentPointerX * sens;
+          const py = parallaxState.currentPointerY * sens;
+          const sp = parallaxState.scrollProgress * sens;
+
+          // Parallax transforms across camera and world group
+          worldGroup.position.x = px * 1.4;
+          worldGroup.position.y = -py * 0.9 - sp * 2.2;
+          worldGroup.rotation.y = px * 0.22;
+          worldGroup.rotation.x = py * 0.14 + sp * 0.25;
+
+          camera.position.z = 13.5 - sp * 3.0;
+          camera.lookAt(px * 0.6, 0.5 - py * 0.5 - sp * 1.2, 0);
+
+          // Continuous object motion
+          icoMesh.rotation.y = elapsed * 0.35;
+          icoMesh.rotation.x = elapsed * 0.22;
+          wireMesh.rotation.y = elapsed * 0.35;
+          wireMesh.rotation.x = elapsed * 0.22;
+          coreGroup.position.y = 1.1 + Math.sin(elapsed * 1.3) * 0.25;
+
+          orbitRing1.rotation.z = elapsed * 0.42;
+          orbitRing2.rotation.z = -elapsed * 0.28;
+          particles.rotation.y = elapsed * 0.03;
+
+          if (parallaxCoordsEl) {
+            parallaxCoordsEl.textContent = `X ${px.toFixed(2)} · Y ${py.toFixed(2)}`;
+          }
+
+          renderer.render(scene, camera);
+        }
+
+        animate3D();
+      }
+
+      function init2DFallbackScene() {
+        bgStage.innerHTML = '';
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        bgStage.appendChild(canvas);
+
+        let width = 1;
+        let height = 1;
+
+        function resizeCanvas() {
+          width = Math.max(bgStage.clientWidth, 1);
+          height = Math.max(bgStage.clientHeight, 1);
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = width * dpr;
+          canvas.height = height * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const stars = Array.from({ length: 85 }, () => ({
+          x: Math.random(),
+          y: Math.random(),
+          r: 1 + Math.random() * 2.2,
+          depth: 0.3 + Math.random() * 0.9,
+          hue: Math.random() > 0.5 ? '52, 211, 153' : '56, 189, 248'
+        }));
+
+        let t = 0;
+        function draw2D() {
+          requestAnimationFrame(draw2D);
+          t += 0.012;
+
+          parallaxState.currentPointerX += (parallaxState.targetPointerX - parallaxState.currentPointerX) * 0.08;
+          parallaxState.currentPointerY += (parallaxState.targetPointerY - parallaxState.currentPointerY) * 0.08;
+
+          const sens = parallaxState.sensitivity;
+          const px = parallaxState.currentPointerX * sens * 32;
+          const py = parallaxState.currentPointerY * sens * 24;
+          const sy = parallaxState.scrollProgress * sens * 60;
+
+          ctx.clearRect(0, 0, width, height);
+
+          // Ambient radial orbs
+          const g1 = ctx.createRadialGradient(width * 0.25 + px, height * 0.25 + py - sy * 0.4, 20, width * 0.25 + px, height * 0.25 + py - sy * 0.4, width * 0.45);
+          g1.addColorStop(0, 'rgba(16, 185, 129, 0.22)');
+          g1.addColorStop(1, 'rgba(16, 185, 129, 0)');
+          ctx.fillStyle = g1;
+          ctx.fillRect(0, 0, width, height);
+
+          const g2 = ctx.createRadialGradient(width * 0.78 - px, height * 0.35 - py - sy * 0.3, 20, width * 0.78 - px, height * 0.35 - py - sy * 0.3, width * 0.42);
+          g2.addColorStop(0, 'rgba(56, 189, 248, 0.18)');
+          g2.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = g2;
+          ctx.fillRect(0, 0, width, height);
+
+          // Perspective pitch lines in lower half
+          const horizonY = height * 0.62 - sy * 0.5 + py * 0.4;
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.2)';
+          ctx.lineWidth = 1;
+          for (let i = -8; i <= 8; i++) {
+            ctx.beginPath();
+            ctx.moveTo(width * 0.5 + i * 26 + px * 0.5, horizonY);
+            ctx.lineTo(width * 0.5 + i * 115 + px * 1.4, height + 20);
+            ctx.stroke();
+          }
+
+          // Orbital rings around center-right
+          const cx = width * 0.68 + px * 0.8;
+          const cy = height * 0.42 + py * 0.8 - sy * 0.4;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(t * 0.25);
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 95, 36, 0.3, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          // Depth particles
+          for (const st of stars) {
+            const sx = ((st.x * width + px * st.depth) % width + width) % width;
+            const syPos = ((st.y * height + py * st.depth - sy * st.depth) % height + height) % height;
+            ctx.fillStyle = `rgba(${st.hue}, 0.65)`;
+            ctx.beginPath();
+            ctx.arc(sx, syPos, st.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          if (parallaxCoordsEl) {
+            parallaxCoordsEl.textContent = `X ${(parallaxState.currentPointerX * sens).toFixed(2)} · Y ${(parallaxState.currentPointerY * sens).toFixed(2)}`;
+          }
+        }
+
+        draw2D();
+      }
+
+      // Initialize background after DOM is ready
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initBackgroundScene);
+      } else {
+        initBackgroundScene();
+      }
+
+      /* -------------------------------------------------------
+         6. 3D-TILT PLAYER PROFILE CARD
+         ------------------------------------------------------- */
+      const tiltCard = document.getElementById('tilt-profile-card');
+      const tiltGlare = document.getElementById('tilt-glare');
+
+      if (tiltCard) {
+        tiltCard.addEventListener('pointermove', (e) => {
+          const rect = tiltCard.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const px = Math.min(Math.max(x / Math.max(rect.width, 1), 0), 1);
+          const py = Math.min(Math.max(y / Math.max(rect.height, 1), 0), 1);
+
+          const rotateY = (px - 0.5) * 20;
+          const rotateX = (0.5 - py) * 18;
+
+          tiltCard.classList.remove('is-resetting');
+          tiltCard.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`;
+
+          if (tiltGlare) {
+            tiltGlare.style.setProperty('--gx', `${(px * 100).toFixed(1)}%`);
+            tiltGlare.style.setProperty('--gy', `${(py * 100).toFixed(1)}%`);
+          }
+        });
+
+        tiltCard.addEventListener('pointerleave', () => {
+          tiltCard.classList.add('is-resetting');
+          tiltCard.style.transform = 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+        });
+      }
+
+      /* -------------------------------------------------------
+         7. PITCH-SIDE HUD: INTERACTIVE KICK BALL ARC ANIMATION
+         ------------------------------------------------------- */
+      const kickBallBtn = document.getElementById('kick-ball-btn');
+      const arcHeightSlider = document.getElementById('arc-height-slider');
+      const arcHeightLabel = document.getElementById('arc-height-label');
+      const hudArcPath = document.getElementById('hud-arc-path');
+      const hudBall = document.getElementById('hud-ball');
+      const kickCountVal = document.getElementById('kick-count-val');
+      const kickApexVal = document.getElementById('kick-apex-val');
+      const hudStatusBadge = document.getElementById('hud-status-badge');
+
+      let kickCount = 0;
+      let isKicking = false;
+
+      // SVG coordinate constants matching viewBox="0 0 600 220"
+      const P0 = { x: 76, y: 172 };
+      const P2 = { x: 520, y: 72 };
+
+      function getControlPoint(liftPercent) {
+        const liftFactor = liftPercent / 100;
+        return {
+          x: 298,
+          y: 135 - liftFactor * 112
+        };
+      }
+
+      function updateArcPreview() {
+        const lift = Number(arcHeightSlider ? arcHeightSlider.value : 80);
+        if (arcHeightLabel) arcHeightLabel.textContent = `${lift}%`;
+        const cp = getControlPoint(lift);
+        if (hudArcPath) {
+          hudArcPath.setAttribute('d', `M ${P0.x} ${P0.y} Q ${cp.x} ${cp.y} ${P2.x} ${P2.y}`);
+        }
+        const approxApexMeters = (8 + (lift / 100) * 18).toFixed(1);
+        if (kickApexVal && !isKicking) {
+          kickApexVal.textContent = `${approxApexMeters}m`;
+        }
+      }
+
+      function evalQuadraticBezier(t, p0, cp, p2) {
+        const inv = 1 - t;
+        return {
+          x: inv * inv * p0.x + 2 * inv * t * cp.x + t * t * p2.x,
+          y: inv * inv * p0.y + 2 * inv * t * cp.y + t * t * p2.y
+        };
+      }
+
+      function setHudBallBySvgCoord(svgX, svgY, scale, rotationDeg) {
+        if (!hudBall) return;
+        const leftPct = (svgX / 600) * 100;
+        const topPct = (svgY / 220) * 100;
+        hudBall.style.left = `${leftPct}%`;
+        hudBall.style.top = `${topPct}%`;
+        hudBall.style.bottom = 'auto';
+        hudBall.style.transform = `translate(-50%, -50%) scale(${scale}) rotate(${rotationDeg}deg)`;
+      }
+
+      function resetHudBallToSpot() {
+        setHudBallBySvgCoord(P0.x, P0.y, 1, 0);
+        if (hudStatusBadge) hudStatusBadge.textContent = 'Ready on Spot';
+      }
+
+      if (arcHeightSlider) {
+        arcHeightSlider.addEventListener('input', updateArcPreview);
+      }
+      updateArcPreview();
+      resetHudBallToSpot();
+
+      if (kickBallBtn) {
+        kickBallBtn.addEventListener('click', () => {
+          if (isKicking) return;
+          isKicking = true;
+          kickCount += 1;
+          if (kickCountVal) kickCountVal.textContent = String(kickCount);
+          if (hudStatusBadge) hudStatusBadge.textContent = 'In Orbit Trajectory...';
+
+          const lift = Number(arcHeightSlider ? arcHeightSlider.value : 80);
+          const cp = getControlPoint(lift);
+          const duration = 780;
+          const startTime = performance.now();
+
+          function stepKick(now) {
+            const rawT = Math.min((now - startTime) / duration, 1);
+            // Smooth ease-out arc
+            const easedT = 1 - Math.pow(1 - rawT, 2.2);
+            const pt = evalQuadraticBezier(easedT, P0, cp, P2);
+            const scale = 1 + Math.sin(easedT * Math.PI) * 0.24;
+            const rot = easedT * 540;
+
+            setHudBallBySvgCoord(pt.x, pt.y, scale, rot);
+
+            if (rawT < 1) {
+              requestAnimationFrame(stepKick);
+            } else {
+              if (hudStatusBadge) hudStatusBadge.textContent = 'Target Hit! Returning...';
+              setTimeout(() => {
+                resetHudBallToSpot();
+                isKicking = false;
+              }, 550);
             }
+          }
 
-            // 3. Mobile navigation drawer toggle
-            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-            const mobileMenu = document.getElementById('mobileMenu');
-            const menuIconOpen = document.getElementById('menuIconOpen');
-            const menuIconClose = document.getElementById('menuIconClose');
+          requestAnimationFrame(stepKick);
+        });
+      }
 
-            function toggleMobileMenu(forceState) {
-                if (!mobileMenu || !mobileMenuBtn) return;
-                const nextOpen = typeof forceState === 'boolean'
-                    ? forceState
-                    : mobileMenu.classList.contains('hidden');
+      /* -------------------------------------------------------
+         8. CONTACT SECTION: COPY EMAIL & VALIDATED MAILTO FORM
+         ------------------------------------------------------- */
+      const CONTACT_EMAIL = 'cannystha05@gmail.com';
+      const copyEmailBtn = document.getElementById('copy-email-btn');
+      const copyFeedback = document.getElementById('copy-feedback');
 
-                mobileMenu.classList.toggle('hidden', !nextOpen);
-                if (menuIconOpen) menuIconOpen.classList.toggle('hidden', nextOpen);
-                if (menuIconClose) menuIconClose.classList.toggle('hidden', !nextOpen);
-                mobileMenuBtn.setAttribute('aria-expanded', String(nextOpen));
-            }
+      function copyWithFallback(text) {
+        try {
+          const tempInput = document.createElement('textarea');
+          tempInput.value = text;
+          tempInput.setAttribute('readonly', '');
+          tempInput.style.position = 'fixed';
+          tempInput.style.opacity = '0';
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(tempInput);
+          return ok;
+        } catch (err) {
+          return false;
+        }
+      }
 
-            if (mobileMenuBtn) {
-                mobileMenuBtn.addEventListener('click', function () {
-                    toggleMobileMenu();
-                });
-            }
+      if (copyEmailBtn && copyFeedback) {
+        copyEmailBtn.addEventListener('click', () => {
+          const copied = copyWithFallback(CONTACT_EMAIL);
+          if (copied) {
+            copyFeedback.textContent = 'Email copied!';
+            copyFeedback.className = 'min-h-[22px] text-xs font-medium text-emerald-300 px-1';
+          } else if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(CONTACT_EMAIL).then(
+              () => {
+                copyFeedback.textContent = 'Email copied!';
+                copyFeedback.className = 'min-h-[22px] text-xs font-medium text-emerald-300 px-1';
+              },
+              () => {
+                copyFeedback.textContent = `Copy manually: ${CONTACT_EMAIL}`;
+                copyFeedback.className = 'min-h-[22px] text-xs font-medium text-amber-300 px-1';
+              }
+            );
+          } else {
+            copyFeedback.textContent = `Copy manually: ${CONTACT_EMAIL}`;
+            copyFeedback.className = 'min-h-[22px] text-xs font-medium text-amber-300 px-1';
+          }
+        });
+      }
 
-            document.querySelectorAll('.mobile-nav-link').forEach(function (link) {
-                link.addEventListener('click', function () {
-                    toggleMobileMenu(false);
-                });
-            });
+      const mailtoForm = document.getElementById('mailto-contact-form');
+      const formStatusBox = document.getElementById('form-status-box');
 
-            // 4. Scroll-spy navigation link highlighting
-            const navLinks = document.querySelectorAll('.nav-link');
-            const sections = document.querySelectorAll('section[id]');
+      function showFormStatus(message, isError) {
+        if (!formStatusBox) return;
+        formStatusBox.textContent = message;
+        formStatusBox.classList.remove('hidden');
+        formStatusBox.className = isError
+          ? 'px-4 py-3 rounded-xl text-xs font-medium border bg-rose-500/15 border-rose-400/40 text-rose-200'
+          : 'px-4 py-3 rounded-xl text-xs font-medium border bg-emerald-500/15 border-emerald-400/40 text-emerald-200';
+      }
 
-            function highlightActiveSection() {
-                const scrollMarker = window.scrollY + 160;
-                let activeId = 'home';
+      if (mailtoForm) {
+        mailtoForm.addEventListener('submit', (e) => {
+          e.preventDefault();
 
-                sections.forEach(function (sec) {
-                    if (scrollMarker >= sec.offsetTop) {
-                        activeId = sec.getAttribute('id');
-                    }
-                });
+          const nameInput = document.getElementById('sender-name');
+          const emailInput = document.getElementById('sender-email');
+          const subjectInput = document.getElementById('sender-subject');
+          const messageInput = document.getElementById('sender-message');
 
-                navLinks.forEach(function (link) {
-                    const matches = link.getAttribute('href') === '#' + activeId;
-                    link.classList.toggle('text-emerald-300', matches);
-                });
-            }
+          const name = nameInput ? nameInput.value.trim() : '';
+          const email = emailInput ? emailInput.value.trim() : '';
+          const subject = subjectInput ? subjectInput.value.trim() : '';
+          const message = messageInput ? messageInput.value.trim() : '';
 
-            window.addEventListener('scroll', highlightActiveSection, { passive: true });
-            highlightActiveSection();
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-            // 5. 3D-tilt interaction on player profile card
-            const profileTiltCard = document.getElementById('profileTiltCard');
-            if (profileTiltCard) {
-                profileTiltCard.addEventListener('mousemove', function (e) {
-                    const rect = profileTiltCard.getBoundingClientRect();
-                    const relX = (e.clientX - rect.left) / rect.width - 0.5;
-                    const relY = (e.clientY - rect.top) / rect.height - 0.5;
-                    const rotY = (relX * 10).toFixed(2);
-                    const rotX = (-relY * 10).toFixed(2);
-                    profileTiltCard.style.transform =
-                        'perspective(900px) rotateX(' + rotX + 'deg) rotateY(' + rotY + 'deg)';
-                });
+          if (!name) {
+            showFormStatus('Please enter your name before sending.', true);
+            if (nameInput) nameInput.focus();
+            return;
+          }
 
-                profileTiltCard.addEventListener('mouseleave', function () {
-                    profileTiltCard.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg)';
-                });
-            }
+          if (!email || !emailRegex.test(email)) {
+            showFormStatus('Please enter a valid email address.', true);
+            if (emailInput) emailInput.focus();
+            return;
+          }
 
-            // 6. Copy email with inline feedback message
-            const copyEmailBtn = document.getElementById('copyEmailBtn');
-            const copyToast = document.getElementById('copyToast');
-            let copyTimeoutId = null;
+          if (!subject) {
+            showFormStatus('Please add a subject line.', true);
+            if (subjectInput) subjectInput.focus();
+            return;
+          }
 
-            function showCopyFeedback(msg) {
-                if (!copyToast) return;
-                copyToast.textContent = msg;
-                copyToast.classList.remove('opacity-0');
-                copyToast.classList.add('opacity-100');
-                clearTimeout(copyTimeoutId);
-                copyTimeoutId = setTimeout(function () {
-                    copyToast.classList.remove('opacity-100');
-                    copyToast.classList.add('opacity-0');
-                }, 2500);
-            }
+          if (!message || message.length < 5) {
+            showFormStatus('Please enter a message of at least 5 characters.', true);
+            if (messageInput) messageInput.focus();
+            return;
+          }
 
-            function copyEmailAddress(emailStr) {
-                try {
-                    const helper = document.createElement('textarea');
-                    helper.value = emailStr;
-                    helper.setAttribute('readonly', '');
-                    helper.style.position = 'fixed';
-                    helper.style.left = '-9999px';
-                    helper.style.top = '0';
-                    document.body.appendChild(helper);
-                    helper.focus();
-                    helper.select();
-                    const copied = document.execCommand('copy');
-                    document.body.removeChild(helper);
+          const bodyLines = [
+            `Name: ${name}`,
+            `Email: ${email}`,
+            '',
+            message
+          ].join('\n');
 
-                    if (copied) {
-                        showCopyFeedback('Email copied!');
-                        return;
-                    }
-                } catch (err) {
-                    // Fallback to Clipboard API below
-                }
+          const mailtoUrl = `mailto:${encodeURIComponent(CONTACT_EMAIL)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines)}`;
 
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(emailStr)
-                        .then(function () {
-                            showCopyFeedback('Email copied!');
-                        })
-                        .catch(function () {
-                            showCopyFeedback('Email copied!');
-                        });
-                } else {
-                    showCopyFeedback('Email copied!');
-                }
-            }
-
-            if (copyEmailBtn) {
-                copyEmailBtn.addEventListener('click', function () {
-                    copyEmailAddress('cannystha05@gmail.com');
-                });
-            }
-
-            // 7. Contact form validation & mailto:cannystha05@gmail.com trigger
-            const contactForm = document.getElementById('contactForm');
-            const formStatus = document.getElementById('formStatus');
-
-            function setFormMessage(text, isError) {
-                if (!formStatus) return;
-                formStatus.textContent = text;
-                formStatus.classList.remove('opacity-0', 'text-emerald-300', 'text-rose-300');
-                formStatus.classList.add('opacity-100', isError ? 'text-rose-300' : 'text-emerald-300');
-            }
-
-            if (contactForm) {
-                contactForm.addEventListener('submit', function (e) {
-                    e.preventDefault();
-
-                    const nameVal = document.getElementById('senderName').value.trim();
-                    const emailVal = document.getElementById('senderEmail').value.trim();
-                    const subjectVal = document.getElementById('mailSubject').value.trim();
-                    const messageVal = document.getElementById('mailMessage').value.trim();
-                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-                    if (!nameVal || !emailVal || !subjectVal || !messageVal) {
-                        setFormMessage('Please fill out all required fields.', true);
-                        return;
-                    }
-
-                    if (!emailRegex.test(emailVal)) {
-                        setFormMessage('Please enter a valid email address.', true);
-                        return;
-                    }
-
-                    const encodedSubject = encodeURIComponent(subjectVal);
-                    const encodedBody = encodeURIComponent(
-                        'Name: ' + nameVal + '\nEmail: ' + emailVal + '\n\n' + messageVal
-                    );
-
-                    setFormMessage('Opening your email client...', false);
-                    window.location.href =
-                        'mailto:cannystha05@gmail.com?subject=' + encodedSubject + '&body=' + encodedBody;
-                    contactForm.reset();
-                });
-            }
-        })();
-    </script>
+          showFormStatus('Opening your email client with your pre-filled message...', false);
+          window.location.href = mailtoUrl;
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
