@@ -1,0 +1,189 @@
+<!-- ... existing code ... -->
+        .float-slow {
+            animation: floatGentle 6s ease-in-out infinite;
+        }
+
+        @keyframes floatGentle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        /* Active Navigation Highlight */
+        .nav-link.active {
+            color: #6ee7b7;
+        }
+
+        /* Toast Notification */
+        .toast-bar {
+            transform: translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .toast-bar.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* ==========================================
+           FOOTBALL KICK PRELOADER
+        ========================================== */
+<!-- ... existing code ... -->
+    <!-- Full-Screen Muted Looping Background Video + Fallback -->
+    <div class="video-bg-wrapper" aria-hidden="true">
+        <video id="bgVideo" class="bg-video" autoplay muted loop playsinline>
+            <source src="video.mp4" type="video/mp4">
+        </video>
+    </div>
+    <div class="video-overlay" aria-hidden="true"></div>
+
+    <!-- ==========================================
+         FOOTBALL KICK PRELOADER
+    ========================================== -->
+<!-- ... existing code ... -->
+            <!-- Desktop Navigation -->
+            <nav class="hidden sm:flex items-center gap-7 text-sm font-medium text-slate-200">
+                <a href="#profile" class="nav-link hover:text-emerald-300 transition">Profile</a>
+                <a href="#about" class="nav-link hover:text-emerald-300 transition">About</a>
+                <a href="#contact" class="nav-link glass-btn px-4 py-2 rounded-xl font-semibold text-white hover:text-emerald-200">
+                    Contact
+                </a>
+            </nav>
+
+            <!-- Mobile Hamburger Button -->
+            <button id="mobileMenuBtn" type="button" aria-label="Toggle Menu" class="sm:hidden glass-btn p-2.5 rounded-xl text-white">
+                <svg id="menuIconOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+                <svg id="menuIconClose" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Mobile Dropdown Menu -->
+        <div id="mobileMenu" class="hidden sm:hidden max-w-5xl mx-auto mt-2 glass-panel rounded-2xl p-4 space-y-2 text-sm font-medium">
+            <a href="#profile" class="mobile-nav-link block px-4 py-2.5 rounded-xl text-slate-100 hover:bg-white/10 transition">Profile</a>
+            <a href="#about" class="mobile-nav-link block px-4 py-2.5 rounded-xl text-slate-100 hover:bg-white/10 transition">About</a>
+            <a href="#contact" class="mobile-nav-link block px-4 py-2.5 rounded-xl text-emerald-300 bg-white/5 hover:bg-white/10 transition">Contact</a>
+        </div>
+    </header>
+<!-- ... existing code ... -->
+                    <!-- Personal Data Grid -->
+                    <div class="mt-7 space-y-3 relative z-10">
+                        <div class="glass-subcard rounded-2xl p-4 flex items-center justify-between">
+                            <div>
+                                <p class="text-[11px] uppercase tracking-widest text-slate-300">Date of Birth</p>
+                                <p class="text-base font-semibold text-white mt-0.5">2009-07-08</p>
+                            </div>
+                            <svg class="w-5 h-5 text-emerald-300/90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                        </div>
+
+                        <div class="glass-subcard rounded-2xl p-4 flex items-center justify-between">
+                            <div>
+                                <p class="text-[11px] uppercase tracking-widest text-slate-300">Location</p>
+                                <p class="text-base font-semibold text-white mt-0.5">Palungtar-6, Gorkha, Nepal</p>
+                            </div>
+                            <svg class="w-5 h-5 text-emerald-300/90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                        </div>
+
+                        <div class="glass-subcard rounded-2xl p-4 flex items-center justify-between">
+                            <div class="min-w-0">
+                                <p class="text-[11px] uppercase tracking-widest text-slate-300">Email</p>
+                                <a href="mailto:cannystha05@gmail.com" class="text-sm sm:text-base font-semibold text-emerald-300 hover:text-emerald-200 transition truncate block mt-0.5">
+                                    cannystha05@gmail.com
+                                </a>
+                            </div>
+                            <button type="button" onclick="copyText('cannystha05@gmail.com', 'Email copied: cannystha05@gmail.com')" title="Copy Email" class="p-2 rounded-xl hover:bg-white/10 text-emerald-300/90 transition shrink-0">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+<!-- ... existing code ... -->
+    <!-- ==========================================
+         CONTACT SECTION
+    ========================================== -->
+    <section id="contact" class="py-16 px-4 sm:px-6">
+        <div class="max-w-3xl mx-auto glass-panel rounded-3xl p-7 sm:p-10">
+            <div class="text-center">
+                <span class="text-xs font-semibold tracking-[0.2em] uppercase text-emerald-300">Connect</span>
+                <h2 class="font-display text-3xl font-bold text-white mt-2">Get in Touch</h2>
+                <p class="text-slate-200/90 text-sm sm:text-base mt-2 max-w-md mx-auto">
+                    Feel free to reach out for conversations about football, ideas, or collaborations.
+                </p>
+
+                <!-- Quick Action Buttons -->
+                <div class="flex flex-wrap justify-center gap-3 mt-6">
+                    <a href="mailto:cannystha05@gmail.com" class="px-5 py-2.5 rounded-xl bg-emerald-400/90 text-slate-950 font-semibold text-sm hover:bg-emerald-300 transition shadow-lg shadow-emerald-500/20">
+                        Email Directly
+                    </a>
+                    <button type="button" onclick="copyText('cannystha05@gmail.com', 'Email copied: cannystha05@gmail.com')" class="glass-btn px-5 py-2.5 rounded-xl text-white font-medium text-sm">
+                        Copy Email
+                    </button>
+                    <button type="button" onclick="copyText('Palungtar-6, Gorkha, Nepal', 'Location copied: Palungtar-6, Gorkha, Nepal')" class="glass-btn px-5 py-2.5 rounded-xl text-white font-medium text-sm">
+                        Copy Location
+                    </button>
+                </div>
+            </div>
+
+            <!-- Validated Contact Form -->
+            <form id="contactForm" class="mt-8 pt-8 border-t border-white/15 space-y-4" novalidate>
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="senderName" class="block text-xs uppercase tracking-wider text-slate-300 mb-1.5">Your Name</label>
+                        <input id="senderName" type="text" required placeholder="e.g. Alex" class="w-full glass-subcard rounded-xl px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-300/70">
+                    </div>
+                    <div>
+                        <label for="senderEmail" class="block text-xs uppercase tracking-wider text-slate-300 mb-1.5">Your Email</label>
+                        <input id="senderEmail" type="email" required placeholder="you@example.com" class="w-full glass-subcard rounded-xl px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-300/70">
+                    </div>
+                </div>
+                <div>
+                    <label for="messageSubject" class="block text-xs uppercase tracking-wider text-slate-300 mb-1.5">Subject</label>
+                    <input id="messageSubject" type="text" required placeholder="What is this about?" class="w-full glass-subcard rounded-xl px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-300/70">
+                </div>
+                <div>
+                    <label for="messageBody" class="block text-xs uppercase tracking-wider text-slate-300 mb-1.5">Message</label>
+                    <textarea id="messageBody" rows="4" required placeholder="Write your message here..." class="w-full glass-subcard rounded-xl px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-300/70 resize-none"></textarea>
+                </div>
+                <p id="formError" class="text-rose-300 text-xs hidden"></p>
+                <button type="submit" class="w-full sm:w-auto px-8 py-3 rounded-xl bg-emerald-400/90 text-slate-950 font-semibold text-sm hover:bg-emerald-300 transition shadow-lg shadow-emerald-500/20">
+                    Send Message via Email
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         MINIMAL FOOTER
+    ========================================== -->
+    <footer class="px-4 pb-8 pt-6">
+        <div class="max-w-5xl mx-auto glass-panel rounded-2xl py-5 text-center text-slate-200/80 text-sm">
+            <p>&copy; 2026 Suprim Shrestha</p>
+        </div>
+    </footer>
+
+    <!-- ==========================================
+         FLOATING UTILITY CONTROLS
+    ========================================== -->
+    <div class="fixed bottom-5 right-5 z-40 flex items-center gap-2.5">
+        <button id="toggleVideoBtn" type="button" title="Pause/Play Background Video" class="glass-btn p-3 rounded-full text-white hover:text-emerald-300">
+            <svg id="videoPauseIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6"/>
+            </svg>
+            <svg id="videoPlayIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+            </svg>
+        </button>
+
+        <button id="replayIntroBtn" type="button" title="Replay Kick Intro" class="glass-btn p-3 rounded-full text-white hover:text-emerald-300">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.0
